@@ -1,0 +1,74 @@
+# Inboxes
+
+Repositories that track announcements from this archive keep their filters and inbox tables, and this directory holds the code that fills them: `update.sh` adds matching posts, `check.sh` validates the tables, and the reusable workflow [`.github/workflows/inbox.yml`](../.github/workflows/inbox.yml) runs both daily and commits the result.
+
+## Using it
+
+A consumer keeps `<news-dir>/filters.yaml` and one `<news-dir>/<inbox>.md` per filter, then calls the workflow:
+
+```yaml
+name: News
+
+on:
+  schedule:
+    - cron: "33 5 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: news
+
+permissions:
+  contents: read
+
+jobs:
+  inbox:
+    name: Inbox
+    uses: garysassano/news-archive/.github/workflows/inbox.yml@main
+    permissions:
+      contents: write
+      issues: write
+    with:
+      news-dir: news
+      tracking-issue: "AWS announcements triage" # optional rolling triage issue
+```
+
+Lock the reference with `gh actions-lock`. The workflow runs the scripts from the locked commit and reads the data from `main`. Schedule it after the daily collection at 04:23 UTC.
+
+Locally, from the consumer's root with this repository checked out next to it:
+
+```sh
+../news-archive/inbox/update.sh --news-dir news              # all inboxes
+../news-archive/inbox/update.sh --news-dir news --explain otel-adot  # list matches, change nothing
+../news-archive/inbox/check.sh --news-dir news
+```
+
+## Filters
+
+Each top-level key of `filters.yaml` is an inbox, written to `<inbox>.md` next to it.
+
+| Key                 | Required | Meaning                                                                                                   |
+| ------------------- | -------- | --------------------------------------------------------------------------------------------------------- |
+| `sources`           | yes      | Directories under `data/` to read.                                                                        |
+| `min_date`          | no       | Ignore posts before this `YYYY-MM-DD` date.                                                               |
+| `require_tags`      | no       | Gate: when this or `require_title` is set, a post must have one of these tags or match `require_title`.   |
+| `require_title`     | no       | Gate: title patterns, as above. Use the pair to restrict a broad topic to one service.                    |
+| `tags`              | one of   | A post matches when it has one of these tags,                                                             |
+| `title`             | these    | or its title matches one of these patterns,                                                               |
+| `body`              | three    | or its text matches one of these patterns.                                                                |
+| `title_exclude`     | no       | Drop posts whose title matches one of these patterns.                                                     |
+| `docs_dir`          | no       | Markdown under this path (from the repository root) that cites a post's URL marks the post ✅ when added. |
+| `link_label`        | no       | Text of the post link: defaults to `News`, or `Source` in the source layout.                              |
+| `blog_host_pattern` | no       | Fills the Blog column with the post's first link that matches, in the item layout.                        |
+
+Patterns are case-insensitive Oniguruma regexes, as jq compiles them.
+
+## Tables
+
+The header row picks the layout, and every table has six columns, newest row first:
+
+- Item layout: `| Date | Item | Status | <link> | <blog> | Notes |`, for one source with blog links (AWS, Cloudflare, GitHub).
+- Source layout: `| Date | Source | Title | Status | <link> | Notes |`, for inboxes that mix sources.
+
+Statuses: `🆕` untriaged, `👀` watching, `✅` documented, `➖` not relevant. New posts arrive as `🆕`, or as `✅` with a note naming the citing files when `docs_dir` already cites them. Existing rows are never rewritten, except that an empty Blog cell is filled when the archive later has a blog link.
+
+`test.sh` runs both scripts against the fixture in `fixture/` and is part of CI.
