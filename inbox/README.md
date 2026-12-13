@@ -23,7 +23,7 @@ permissions:
 jobs:
   inbox:
     name: Inbox
-    uses: garysassano/news-archive/.github/workflows/inbox.yml@main
+    uses: garysassano/news-archive/.github/workflows/inbox.yml@<commit SHA> # main
     permissions:
       contents: write
       issues: write
@@ -32,7 +32,7 @@ jobs:
       tracking-issue: "AWS announcements triage" # optional rolling triage issue
 ```
 
-Lock the reference with `gh actions-lock`. The workflow runs the scripts from the locked commit and reads the data from `main`. Schedule it after the daily collection at 04:23 UTC.
+Pin the call to a full commit SHA: `gh actions-lock` does not lock reusable workflow calls, and `mise run lint:workflows` rejects an unpinned one. The workflow runs the scripts from that commit and always reads the data from `main`, so move the pin only to pick up script changes. Schedule it after the daily collection at 04:23 UTC.
 
 Locally, from the consumer's root with this repository checked out next to it:
 
