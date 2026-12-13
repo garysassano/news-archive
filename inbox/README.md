@@ -23,7 +23,7 @@ permissions:
 jobs:
   inbox:
     name: Inbox
-    uses: garysassano/news-archive/.github/workflows/inbox.yml@main
+    uses: garysassano/news-archive/.github/workflows/inbox.yml@<commit SHA> # main
     permissions:
       contents: write
       issues: write
@@ -32,7 +32,7 @@ jobs:
       tracking-issue: "AWS announcements triage" # optional rolling triage issue
 ```
 
-Lock the reference with `gh actions-lock`. The workflow runs the scripts from the locked commit and reads the data from `main`. Schedule it after the daily collection at 04:23 UTC.
+Pin the call to a full commit SHA: `gh actions-lock` does not lock reusable workflow calls, and `mise run lint:workflows` rejects an unpinned one. The workflow runs the scripts from that commit and always reads the data from `main`, so move the pin only to pick up script changes. Schedule it after the daily collection at 04:23 UTC.
 
 Locally, from the consumer's root with this repository checked out next to it:
 
@@ -69,6 +69,6 @@ The header row picks the layout, and every table has six columns, newest row fir
 - Item layout: `| Date | Item | Status | <link> | <blog> | Notes |`, for one source with blog links (AWS, Cloudflare, GitHub).
 - Source layout: `| Date | Source | Title | Status | <link> | Notes |`, for inboxes that mix sources.
 
-Statuses: `🆕` untriaged, `👀` watching, `✅` documented, `➖` not relevant. New posts arrive as `🆕`, or as `✅` with a note naming the citing files when `docs_dir` already cites them. Existing rows are never rewritten, except that an empty Blog cell is filled when the archive later has a blog link.
+Statuses: `🆕` untriaged, `👀` watching, `⬜` relevant and still to document, `✅` documented, `➖` not relevant. New posts arrive as `🆕`, or as `✅` with a note naming the citing files when `docs_dir` already cites them. Existing rows are never rewritten, except that an empty Blog cell is filled when the archive later has a blog link.
 
 `test.sh` runs both scripts against the fixture in `fixture/` and is part of CI.
