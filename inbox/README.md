@@ -29,10 +29,10 @@ jobs:
       issues: write
     with:
       news-dir: news
-      tracking-issue: "AWS announcements triage" # optional rolling triage issue
+      tracking-issue: "AWS announcements triage" # optional rolling triage issue, labelled tracking
 ```
 
-Pin the call to a full commit SHA: `gh actions-lock` does not lock reusable workflow calls, and `mise run lint:workflows` rejects an unpinned one. The workflow runs the scripts from that commit and always reads the data from `main`, so move the pin only to pick up script changes. Schedule it after the daily collection at 04:23 UTC.
+Pin the call to a full commit SHA: `gh actions-lock` does not lock reusable workflow calls, and `mise run lint:workflows` rejects an unpinned one. The job needs `issues: write` even without a tracking issue, because GitHub checks a reusable workflow's permissions before it skips any step. The workflow runs the scripts from that commit and always reads the data from `main`, so move the pin only to pick up script changes. Schedule it after the daily collection at 04:23 UTC.
 
 Locally, from the consumer's root with this repository checked out next to it:
 

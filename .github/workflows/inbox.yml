@@ -139,11 +139,11 @@ jobs:
           {
             echo "Rolling triage tracker for announcements synced daily from \`garysassano/news-archive\` into \`$NEWS_DIR/\`."
             echo ""
-            echo "| Inbox | 🆕 Untriaged | 👀 Watching |"
-            echo "| --- | ---: | ---: |"
+            echo "| Inbox | 🆕 Untriaged | 👀 Watching | ⬜ To document |"
+            echo "| --- | ---: | ---: | ---: |"
             while IFS= read -r inbox; do
               f="$NEWS_DIR/$inbox.md"
-              echo "| [$inbox](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/$f) | $(count_status "$f" 🆕) | $(count_status "$f" 👀) |"
+              echo "| [$inbox](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/$f) | $(count_status "$f" 🆕) | $(count_status "$f" 👀) | $(count_status "$f" ⬜) |"
             done < <(yq -r 'keys | .[]' "$NEWS_DIR/filters.yaml")
             echo ""
             echo "New announcements add a comment below. Triage rows directly in \`$NEWS_DIR/*.md\`."
@@ -155,6 +155,9 @@ jobs:
             awk -F'\t' '{printf "- **%s** (%s): [%s](%s)\n", $1, $2, $3, $4}' "$added"
           } >"$RUNNER_TEMP/comment.md"
 
+          if [[ "$(gh label list --limit 200 --json name --jq '[.[].name | select(. == "tracking")] | length')" -eq 0 ]]; then
+            gh label create tracking --color 0E8A16 --description "Rolling tracker issue"
+          fi
           issue_num="$(gh issue list --label tracking --state open --search "\"$TITLE\" in:title" --json number,title --jq ".[] | select(.title == env.TITLE) | .number" | head -n 1)"
           if [[ -z "$issue_num" ]]; then
             issue_url="$(gh issue create --title "$TITLE" --label tracking --body-file "$RUNNER_TEMP/issue-body.md")"
