@@ -78,7 +78,7 @@ while IFS= read -r inbox; do
             ($line | split_cols) as $c
             | if ($c | length) != 6 then {err: "\($file): row \($n) has \($c | length) columns (expected 6)"}
               elif ($c[0] | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}$") | not) then {err: "\($file): row \($n) has invalid date: \($c[0])"}
-              elif ($c[$status_col] | IN("🆕", "👀", "✅", "➖") | not) then {err: "\($file): row \($n) has invalid status: \($c[$status_col])"}
+              elif ($c[$status_col] | IN("🆕", "👀", "⬜", "✅", "➖") | not) then {err: "\($file): row \($n) has invalid status: \($c[$status_col])"}
               elif ($c[$link_col] | urls | length) == 0 then {err: "\($file): row \($n) has no link"}
               else {url: ($c[$link_col] | urls | first | norm_url)}
               end

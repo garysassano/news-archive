@@ -69,6 +69,6 @@ The header row picks the layout, and every table has six columns, newest row fir
 - Item layout: `| Date | Item | Status | <link> | <blog> | Notes |`, for one source with blog links (AWS, Cloudflare, GitHub).
 - Source layout: `| Date | Source | Title | Status | <link> | Notes |`, for inboxes that mix sources.
 
-Statuses: `🆕` untriaged, `👀` watching, `✅` documented, `➖` not relevant. New posts arrive as `🆕`, or as `✅` with a note naming the citing files when `docs_dir` already cites them. Existing rows are never rewritten, except that an empty Blog cell is filled when the archive later has a blog link.
+Statuses: `🆕` untriaged, `👀` watching, `⬜` relevant and still to document, `✅` documented, `➖` not relevant. New posts arrive as `🆕`, or as `✅` with a note naming the citing files when `docs_dir` already cites them. Existing rows are never rewritten, except that an empty Blog cell is filled when the archive later has a blog link.
 
 `test.sh` runs both scripts against the fixture in `fixture/` and is part of CI.
