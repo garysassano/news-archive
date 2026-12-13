@@ -11,6 +11,8 @@ workflows:
         - 'jdx/mise-action@v5'
     '.github/workflows/collect.yml':
         - 'actions/checkout@v7'
+    '.github/workflows/inbox.yml':
+        - 'actions/checkout@v7'
 dependencies:
     'actions/checkout@v7':
         ref: 'v7'

@@ -1,0 +1,22 @@
+# Smoke-test inboxes for CI: one per table layout.
+aws-lambda:
+  sources:
+    - aws-whats-new
+  min_date: "2026-01-01"
+  require_tags:
+    - aws-lambda
+  require_title:
+    - "Lambda"
+  title:
+    - "runtime"
+  body:
+    - "runtime"
+  blog_host_pattern: "^https?://aws\\.amazon\\.com/blogs/"
+rust:
+  sources:
+    - rust-releases
+    - cargo-changelog
+  min_date: "2026-01-01"
+  title:
+    - "."
+  docs_dir: inbox/fixture/docs

@@ -31,6 +31,8 @@ jobs:
       - name: Biome
         run: biome check .
       - name: ShellCheck
-        run: shellcheck scripts/*.sh
+        run: shellcheck scripts/*.sh inbox/*.sh
+      - name: Inbox scripts
+        run: inbox/test.sh
       - name: actionlint
         run: actionlint

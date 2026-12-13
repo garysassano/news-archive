@@ -4,6 +4,10 @@ Daily raw JSONL archive of announcements, changelogs and releases from cloud pro
 
 This repository merges the former `provider-news` (renamed) and `toolchain-news` (archived) archives.
 
+## Inboxes
+
+Consumers keep filtered announcement inboxes (Markdown tables of matching posts, with a triage status) through the shared scripts and reusable workflow in [`inbox/`](inbox/README.md).
+
 ## Sources
 
 Downstream filters select sources by directory name; the category is for orientation only.
