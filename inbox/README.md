@@ -1,6 +1,6 @@
 # Inboxes
 
-Repositories that track announcements from this archive keep their filters and inbox tables, and this directory holds the code that fills them: `update.sh` adds matching posts, `check.sh` validates the tables, and the reusable workflow [`.github/workflows/inbox.yml`](../.github/workflows/inbox.yml) runs both daily and commits the result.
+Repositories that track announcements from this archive keep their filters and inbox tables, and this directory holds the code that fills them: `update.sh` adds matching posts, `check.sh` validates the tables, `track.sh` syncs the optional rolling triage issue, and the reusable workflow [`.github/workflows/inbox.yml`](../.github/workflows/inbox.yml) runs them daily and commits any table changes.
 
 ## Using it
 
@@ -71,4 +71,6 @@ The header row picks the layout, and every table has six columns, newest row fir
 
 Statuses: `🆕` untriaged, `👀` watching, `⬜` relevant and still to document, `✅` documented, `➖` not relevant. New posts arrive as `🆕`, or as `✅` with a note naming the citing files when `docs_dir` already cites them. Existing rows are never rewritten, except that an empty Blog cell is filled when the archive later has a blog link.
 
-`test.sh` runs both scripts against the fixture in `fixture/` and is part of CI.
+When `tracking-issue` is set, `track.sh` recalculates table counts on every successful run, splits untriaged (`🆕`) rows by publication date into the most recent 30 UTC calendar days (including today) versus older backlog alongside total, watching (`👀`) and to-document (`⬜`) counts, edits the existing issue only when its body changes, and posts a comment only when new `🆕` rows were added.
+
+`test.sh` runs `update.sh`, `check.sh` and `track.sh` against the fixture and a fake `gh` CLI and is part of CI.
