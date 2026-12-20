@@ -13,7 +13,7 @@ on:
         type: string
         default: news
       tracking-issue:
-        description: Title of the rolling triage issue to update when new posts arrive; empty for none
+        description: Title of the rolling triage issue to keep in sync; empty for none
         type: string
         default: ""
 
@@ -122,47 +122,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TITLE: ${{ inputs.tracking-issue }}
         run: |
-          added="$RUNNER_TEMP/added.tsv"
-          if [[ ! -s "$added" ]]; then
-            exit 0
-          fi
-
-          # Counts a status in the inbox's Status column, which depends on the layout.
-          count_status() {
-            awk -F'|' -v e="$2" '
-              /^\| Date \|/ { col = ($3 ~ /Source/) ? 5 : 4; next }
-              col && /^\| [0-9]/ && $col ~ e { n++ }
-              END { print n + 0 }
-            ' "$1"
-          }
-
-          {
-            echo "Rolling triage tracker for announcements synced daily from \`garysassano/news-archive\` into \`$NEWS_DIR/\`."
-            echo ""
-            echo "| Inbox | 🆕 Untriaged | 👀 Watching | ⬜ To document |"
-            echo "| --- | ---: | ---: | ---: |"
-            while IFS= read -r inbox; do
-              f="$NEWS_DIR/$inbox.md"
-              echo "| [$inbox](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/$f) | $(count_status "$f" 🆕) | $(count_status "$f" 👀) | $(count_status "$f" ⬜) |"
-            done < <(yq -r 'keys | .[]' "$NEWS_DIR/filters.yaml")
-            echo ""
-            echo "New announcements add a comment below. Triage rows directly in \`$NEWS_DIR/*.md\`."
-          } >"$RUNNER_TEMP/issue-body.md"
-
-          {
-            echo "### New announcements ($(date -u +%Y-%m-%d))"
-            echo ""
-            awk -F'\t' '{printf "- **%s** (%s): [%s](%s)\n", $1, $2, $3, $4}' "$added"
-          } >"$RUNNER_TEMP/comment.md"
-
-          if [[ "$(gh label list --limit 200 --json name --jq '[.[].name | select(. == "tracking")] | length')" -eq 0 ]]; then
-            gh label create tracking --color 0E8A16 --description "Rolling tracker issue"
-          fi
-          issue_num="$(gh issue list --label tracking --state open --search "\"$TITLE\" in:title" --json number,title --jq ".[] | select(.title == env.TITLE) | .number" | head -n 1)"
-          if [[ -z "$issue_num" ]]; then
-            issue_url="$(gh issue create --title "$TITLE" --label tracking --body-file "$RUNNER_TEMP/issue-body.md")"
-            issue_num="${issue_url##*/}"
-          else
-            gh issue edit "$issue_num" --body-file "$RUNNER_TEMP/issue-body.md"
-          fi
-          gh issue comment "$issue_num" --body-file "$RUNNER_TEMP/comment.md"
+          .news-archive-scripts/inbox/track.sh \
+            --news-dir "$NEWS_DIR" \
+            --title "$TITLE" \
+            --added "$RUNNER_TEMP/added.tsv"
