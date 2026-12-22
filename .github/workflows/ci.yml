@@ -31,13 +31,13 @@ jobs:
           mise_toml: |
             [tools]
             biome = "2.6.10"
-            # Maintained fork: rhysd/actionlint stalled at 1.7.12, without parallel steps.
-            "github:kjanat/actionlint" = "1.17.1"
+            # What `mise run lint:workflows` runs.
+            arbitre = "3.1.0"
       - name: Biome
         run: biome check .
       - name: ShellCheck
         run: shellcheck scripts/*.sh inbox/*.sh
       - name: Inbox scripts
         run: inbox/test.sh
-      - name: actionlint
-        run: actionlint
+      - name: arbitre
+        run: arbitre
