@@ -23,6 +23,11 @@ on:
           - svelte-blog
           - svelte-releases
           - sveltekit-releases
+          - strands-harness-sdk-releases
+          - strands-box-releases
+          - strands-evals-releases
+          - strands-shell-releases
+          - strands-stash-releases
       backfill:
         description: Read full upstream history for the selected source(s)
         type: boolean
@@ -55,7 +60,7 @@ jobs:
         run: |
           set +e
           if [[ "$TARGET" == "all" ]]; then
-            sources=(aws-whats-new cloudflare-changelog github-changelog runs-on-releases runs-on-action-releases rust-releases cargo-changelog rustup-changelog rust-blog svelte-blog svelte-releases sveltekit-releases)
+            sources=(aws-whats-new cloudflare-changelog github-changelog runs-on-releases runs-on-action-releases rust-releases cargo-changelog rustup-changelog rust-blog svelte-blog svelte-releases sveltekit-releases strands-harness-sdk-releases strands-box-releases strands-evals-releases strands-shell-releases strands-stash-releases)
           else
             sources=("$TARGET")
           fi

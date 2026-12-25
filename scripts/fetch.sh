@@ -2,11 +2,11 @@
 # Collects raw announcements and releases from cloud providers, developer
 # platforms, CI runners and language toolchains into data/<source>/<YYYY>.jsonl.
 #
-#   scripts/fetch.sh <all|aws-whats-new|cloudflare-changelog|github-changelog|runs-on-releases|runs-on-action-releases|rust-releases|cargo-changelog|rustup-changelog|rust-blog|svelte-blog|svelte-releases|sveltekit-releases> [--backfill]
+#   scripts/fetch.sh <all|aws-whats-new|cloudflare-changelog|github-changelog|runs-on-releases|runs-on-action-releases|rust-releases|cargo-changelog|rustup-changelog|rust-blog|svelte-blog|svelte-releases|sveltekit-releases|strands-harness-sdk-releases|strands-box-releases|strands-evals-releases|strands-shell-releases|strands-stash-releases> [--backfill]
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
-target="${1:?usage: fetch.sh <all|aws-whats-new|cloudflare-changelog|github-changelog|runs-on-releases|runs-on-action-releases|rust-releases|cargo-changelog|rustup-changelog|rust-blog|svelte-blog|svelte-releases|sveltekit-releases> [--backfill]}"
+target="${1:?usage: fetch.sh <all|aws-whats-new|cloudflare-changelog|github-changelog|runs-on-releases|runs-on-action-releases|rust-releases|cargo-changelog|rustup-changelog|rust-blog|svelte-blog|svelte-releases|sveltekit-releases|strands-harness-sdk-releases|strands-box-releases|strands-evals-releases|strands-shell-releases|strands-stash-releases> [--backfill]}"
 backfill="${2:-}"
 if [[ -n "$backfill" && "$backfill" != "--backfill" ]]; then
   echo "unknown flag: $backfill" >&2
@@ -445,6 +445,12 @@ fetch_github_releases() {
             end
           ) as $pkg
           | ["sveltekit", $pkg]
+        elif $mode == "strands-harness-sdk" then
+          if (.tag_name | contains("/")) then
+            ["strands-harness-sdk", (.tag_name | split("/")[0])]
+          else
+            ["strands-harness-sdk"]
+          end
         else
           [$mode]
         end
@@ -686,6 +692,11 @@ all)
   fetch_svelte_blog
   fetch_github_releases svelte-releases sveltejs/svelte 50 300 svelte
   fetch_github_releases sveltekit-releases sveltejs/kit 50 500 sveltekit
+  fetch_github_releases strands-harness-sdk-releases strands-agents/harness-sdk 50 150 strands-harness-sdk
+  fetch_github_releases strands-box-releases strands-agents/box 5 10 strands-box
+  fetch_github_releases strands-evals-releases strands-agents/evals 20 35 strands-evals
+  fetch_github_releases strands-shell-releases strands-agents/shell 5 10 strands-shell
+  fetch_github_releases strands-stash-releases strands-agents/stash 5 5 strands-stash
   ;;
 aws-whats-new) fetch_aws ;;
 cloudflare-changelog) fetch_cloudflare ;;
@@ -699,6 +710,11 @@ rust-blog) fetch_rust_blog ;;
 svelte-blog) fetch_svelte_blog ;;
 svelte-releases) fetch_github_releases svelte-releases sveltejs/svelte 50 300 svelte ;;
 sveltekit-releases) fetch_github_releases sveltekit-releases sveltejs/kit 50 500 sveltekit ;;
+strands-harness-sdk-releases) fetch_github_releases strands-harness-sdk-releases strands-agents/harness-sdk 50 150 strands-harness-sdk ;;
+strands-box-releases) fetch_github_releases strands-box-releases strands-agents/box 5 10 strands-box ;;
+strands-evals-releases) fetch_github_releases strands-evals-releases strands-agents/evals 20 35 strands-evals ;;
+strands-shell-releases) fetch_github_releases strands-shell-releases strands-agents/shell 5 10 strands-shell ;;
+strands-stash-releases) fetch_github_releases strands-stash-releases strands-agents/stash 5 5 strands-stash ;;
 *)
   echo "unknown source: $target" >&2
   exit 2
